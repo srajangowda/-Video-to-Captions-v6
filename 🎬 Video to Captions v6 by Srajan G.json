@@ -1,0 +1,471 @@
+{
+  "name": "🎬 Video to Captions v6 by Srajan G",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "#  Video to Captions v6\n##  Created by Srajan G\n\n---\n\n## 🔧 SETUP\n\n### 1> AssemblyAI Key\n>> assemblyai.com → Dashboard → API Key\nReplace `YOUR_ASSEMBLYAI_API_KEY`\n---\n\n##  OUTPUT FILES\n```\n1. captions_clean.srt  → YouTube\n2. captions_reels.srt  → Reels/Shorts\n3. captions_preview.html → Visual Preview\n```\n\n---\n\n##  FLOW\n```\nDrive Trigger\n  → Download\n  → Upload to AssemblyAI\n  → Transcribe\n  → Wait\n  → Poll\n  → Get Sentences\n  → Clean SRT\n  → Punchy Reels\n  → Style & Highlight\n```\n\n---\n Credit: Srajan G | v6",
+        "height": 924,
+        "width": 652,
+        "color": 4
+      },
+      "name": "📋 Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        176
+      ],
+      "id": "9118c419-8c61-43a6-9799-aad10caec2ad"
+    },
+    {
+      "parameters": {
+        "content": "##  Clean SRT Settings\n\n```\nMAX_LINE_LENGTH = 40\nMAX_LINES = 2\n```\n\nRemoves filler words:\num, uh, hmm, like,\nyou know, basically",
+        "height": 280,
+        "width": 260,
+        "color": 3
+      },
+      "name": "🧹 Clean Info",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        720
+      ],
+      "id": "30de0930-baa1-4090-8425-c13b6d76d5d5"
+    },
+    {
+      "parameters": {
+        "content": "##  Reels Settings\n\n```\nMAX_WORDS = 4\nSTYLE = UPPERCASE\n```\n\nPerfect for:\n→ Instagram Reels\n→ YouTube Shorts\n→ TikTok",
+        "height": 264,
+        "width": 308,
+        "color": 5
+      },
+      "name": "🎯 Reels Info",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1856,
+        720
+      ],
+      "id": "24a46d19-146d-4647-806d-14e60a2bd60f"
+    },
+    {
+      "parameters": {
+        "content": "##  Keywords to Highlight\n\nEdit KEYWORDS array\nin Style node:\n\nimportant, key, tip,\ntrick, best, top,\nnever, always, secret,\nfree, now, amazing",
+        "height": 280,
+        "width": 244,
+        "color": 6
+      },
+      "name": "🎨 Style Info",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2224,
+        720
+      ],
+      "id": "684a4a10-c011-4675-83cf-39e49236b559"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1Mhj44ljyzMSGBkyTdzseg10qX5MeL_em",
+          "mode": "list",
+          "cachedResultName": "podcasts",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Mhj44ljyzMSGBkyTdzseg10qX5MeL_em"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "name": "Google Drive Trigger",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        880,
+        224
+      ],
+      "id": "e765fc30-8006-494f-b8c7-221a8e9bed40",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "22t0z2zd6FApRBuZ",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": "={{ $json['id'] }}",
+        "options": {
+          "fileName": "input.mp4"
+        }
+      },
+      "name": "Download Video",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        224
+      ],
+      "id": "a0f96832-7e21-4c75-abdc-598f4c7ebea0",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "22t0z2zd6FApRBuZ",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.assemblyai.com/v2/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "b89bc5d2538043adac5c4c79bdc91cd9"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/octet-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "name": "Upload to AssemblyAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1312,
+        224
+      ],
+      "id": "9dbac700-55ac-42c5-aaf2-000d11de51a6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.assemblyai.com/v2/transcript",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "b89bc5d2538043adac5c4c79bdc91cd9"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"audio_url\": \"{{ $('Upload to AssemblyAI').item.json.upload_url }}\",\n  \"speech_models\": [\"universal-2\"],\n  \"punctuate\": true,\n  \"format_text\": true,\n  \"language_detection\": true\n}",
+        "options": {}
+      },
+      "name": "Request Transcription",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1536,
+        224
+      ],
+      "id": "caf77532-d244-42d9-ab2b-479274679b64"
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "name": "Wait 30 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        224
+      ],
+      "id": "fee33621-0898-42cc-8491-35e01b7b23c3",
+      "webhookId": "wait-webhook-001"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.assemblyai.com/v2/transcript/{{ $('Request Transcription').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "b89bc5d2538043adac5c4c79bdc91cd9"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Poll Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1968,
+        224
+      ],
+      "id": "4de3a7cf-e1e5-4a59-a338-fe7d5c50abf8"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "condition-001",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Is Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        912,
+        576
+      ],
+      "id": "6d1a34d7-a089-44e3-a2f2-517cbd236d2b"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.assemblyai.com/v2/transcript/{{ $('Request Transcription').item.json.id }}/sentences",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "b89bc5d2538043adac5c4c79bdc91cd9"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Get Sentences",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1312,
+        560
+      ],
+      "id": "4d0cba8d-2a73-4541-94e2-f8de5b382d36"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// 🧹 CLEAN & FORMAT SRT\n// Auto clean + Break long lines\n// Created by Srajan G\n// ============================================\n\nconst sentences = $input.first().json.sentences;\n\nif (!sentences || sentences.length === 0) {\n  throw new Error('❌ No sentences found');\n}\n\nconst MAX_LINE_LENGTH = 40;\nconst MAX_LINES       = 2;\n\nfunction msToSRT(ms) {\n  const totalSec = Math.floor(ms / 1000);\n  const h   = Math.floor(totalSec / 3600);\n  const m   = Math.floor((totalSec % 3600) / 60);\n  const s   = totalSec % 60;\n  const ms2 = ms % 1000;\n  return String(h).padStart(2,'0') + ':' +\n         String(m).padStart(2,'0') + ':' +\n         String(s).padStart(2,'0') + ',' +\n         String(ms2).padStart(3,'0');\n}\n\nfunction cleanText(text) {\n  return text\n    .trim()\n    .replace(/\\s+/g, ' ')\n    .replace(/\\s([?.!,])/g, '$1')\n    .replace(/\\b(um|uh|hmm|like|you know|basically|literally)\\b/gi, '')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction breakLines(text, maxLen) {\n  const words = text.split(' ');\n  const lines = [];\n  let current = '';\n  for (const word of words) {\n    if ((current + ' ' + word).trim().length <= maxLen) {\n      current = (current + ' ' + word).trim();\n    } else {\n      if (current) lines.push(current);\n      current = word;\n    }\n  }\n  if (current) lines.push(current);\n  return lines.slice(0, MAX_LINES).join('\\n');\n}\n\nlet srtContent     = '';\nlet readableFormat = '';\nlet index = 1;\n\nfor (const sentence of sentences) {\n  const start   = msToSRT(sentence.start);\n  const end     = msToSRT(sentence.end);\n  const cleaned = cleanText(sentence.text);\n  const broken  = breakLines(cleaned, MAX_LINE_LENGTH);\n\n  if (!broken.trim()) continue;\n\n  srtContent     += `${index}\\n${start} --> ${end}\\n${broken}\\n\\n`;\n  readableFormat += `[${start}]  ${broken.replace('\\n', ' | ')}\\n`;\n  index++;\n}\n\nconst base64SRT = Buffer.from(srtContent, 'utf8').toString('base64');\n\nreturn [{\n  json: {\n    srt_content:     srtContent,\n    readable_format: readableFormat,\n    total_sentences: index - 1,\n    generated_at:    new Date().toISOString(),\n    created_by:      'Srajan G',\n    type:            'clean-srt'\n  },\n  binary: {\n    data: {\n      data:          base64SRT,\n      mimeType:      'application/x-subrip',\n      fileName:      'captions_clean.srt',\n      fileExtension: 'srt'\n    }\n  }\n}];"
+      },
+      "name": "Clean & Format SRT",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        560
+      ],
+      "id": "4c047fc9-da14-4aa0-8832-f0d09372663f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// 🎯 PUNCHY REELS CAPTIONS\n// Short + Snappy for Instagram/YouTube Shorts\n// Created by Srajan G\n// ============================================\n\nconst sentences = $('Get Sentences').item.json.sentences;\n\nif (!sentences || sentences.length === 0) {\n  throw new Error('❌ No sentences found');\n}\n\nconst MAX_WORDS = 4;\n\nfunction msToSRT(ms) {\n  const totalSec = Math.floor(ms / 1000);\n  const h   = Math.floor(totalSec / 3600);\n  const m   = Math.floor((totalSec % 3600) / 60);\n  const s   = totalSec % 60;\n  const ms2 = ms % 1000;\n  return String(h).padStart(2,'0') + ':' +\n         String(m).padStart(2,'0') + ':' +\n         String(s).padStart(2,'0') + ',' +\n         String(ms2).padStart(3,'0');\n}\n\nfunction splitPunchy(text, startMs, endMs) {\n  const words     = text.trim().split(' ');\n  const chunks    = [];\n  const duration  = endMs - startMs;\n  const msPerWord = duration / words.length;\n\n  let i = 0;\n  while (i < words.length) {\n    const chunk      = words.slice(i, i + MAX_WORDS).join(' ');\n    const chunkStart = startMs + (i * msPerWord);\n    const chunkEnd   = Math.min(startMs + ((i + MAX_WORDS) * msPerWord), endMs);\n    chunks.push({\n      text:  chunk.toUpperCase(),\n      start: Math.floor(chunkStart),\n      end:   Math.floor(chunkEnd)\n    });\n    i += MAX_WORDS;\n  }\n  return chunks;\n}\n\nlet srtContent     = '';\nlet readableFormat = '';\nlet index = 1;\n\nfor (const sentence of sentences) {\n  const chunks = splitPunchy(sentence.text, sentence.start, sentence.end);\n  for (const chunk of chunks) {\n    const start = msToSRT(chunk.start);\n    const end   = msToSRT(chunk.end);\n    srtContent     += `${index}\\n${start} --> ${end}\\n${chunk.text}\\n\\n`;\n    readableFormat += `[${start}]  ${chunk.text}\\n`;\n    index++;\n  }\n}\n\nconst base64SRT = Buffer.from(srtContent, 'utf8').toString('base64');\n\nreturn [{\n  json: {\n    srt_content:     srtContent,\n    readable_format: readableFormat,\n    total_captions:  index - 1,\n    generated_at:    new Date().toISOString(),\n    created_by:      'Srajan G',\n    type:            'punchy-reels'\n  },\n  binary: {\n    data: {\n      data:          base64SRT,\n      mimeType:      'application/x-subrip',\n      fileName:      'captions_reels.srt',\n      fileExtension: 'srt'\n    }\n  }\n}];"
+      },
+      "name": "Punchy Reels Captions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        560
+      ],
+      "id": "9a25f0ad-c9d5-47b8-b8e8-b3f1840e3331"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// 🎨 STYLE & HIGHLIGHT KEYWORDS\n// Creates HTML preview with highlights\n// Created by Srajan G\n// ============================================\n\nconst cleanSRT  = $('Clean & Format SRT').item.json.srt_content;\nconst punchySRT = $('Punchy Reels Captions').item.json.srt_content;\n\n// ── ADD YOUR OWN KEYWORDS HERE ───────────────\nconst KEYWORDS = [\n  'important','key','remember','note',\n  'tip','trick','best','top','must',\n  'never','always','secret','free',\n  'now','today','new','amazing','great'\n];\n\nfunction highlightText(text) {\n  let highlighted = text;\n  for (const keyword of KEYWORDS) {\n    const regex = new RegExp(`\\\\b(${keyword})\\\\b`, 'gi');\n    highlighted = highlighted.replace(regex, '⭐$1⭐');\n  }\n  return highlighted;\n}\n\nfunction buildHTMLPreview(srtText) {\n  const blocks = srtText.trim().split('\\n\\n');\n  let html = `<!DOCTYPE html><html><head><style>\n    body{font-family:Arial,sans-serif;background:#0f0f0f;color:white;padding:20px;max-width:800px;margin:auto;}\n    .block{background:#1a1a1a;border-left:4px solid #ff6b6b;padding:12px 16px;margin:10px 0;border-radius:4px;}\n    .ts{color:#888;font-size:12px;margin-bottom:6px;}\n    .txt{font-size:18px;font-weight:bold;letter-spacing:1px;}\n    .hl{background:#ff6b6b;color:black;padding:2px 6px;border-radius:3px;font-weight:bold;}\n    .hdr{text-align:center;padding:20px;border-bottom:2px solid #ff6b6b;margin-bottom:20px;}\n    .ftr{text-align:center;color:#555;margin-top:30px;font-size:12px;}\n  </style></head><body>\n  <div class=\"hdr\"><h1>🎬 Caption Preview</h1><p>Created by Srajan G</p></div>`;\n\n  for (const block of blocks) {\n    const lines = block.split('\\n').filter(l => l.trim());\n    if (lines.length < 3) continue;\n    const timestamp = lines[1];\n    const text      = lines.slice(2).join(' ');\n    let styledText  = text;\n    for (const keyword of KEYWORDS) {\n      const regex = new RegExp(`\\\\b(${keyword})\\\\b`, 'gi');\n      styledText = styledText.replace(regex, '<span class=\"hl\">$1</span>');\n    }\n    html += `<div class=\"block\"><div class=\"ts\">🕐 ${timestamp}</div><div class=\"txt\">${styledText}</div></div>`;\n  }\n\n  html += `<div class=\"ftr\"><p>🎬 Video to Captions Workflow</p><p>✍️ Created by Srajan G</p></div></body></html>`;\n  return html;\n}\n\nconst highlightedSRT = cleanSRT\n  .split('\\n')\n  .map(line => {\n    if (line.match(/^\\d+$/) || line.includes('-->') || !line.trim()) return line;\n    return highlightText(line);\n  })\n  .join('\\n');\n\nconst htmlPreview = buildHTMLPreview(cleanSRT);\n\nreturn [{\n  json: {\n    highlighted_srt: highlightedSRT,\n    html_preview:    htmlPreview,\n    keywords_used:   KEYWORDS,\n    total_keywords:  KEYWORDS.length,\n    generated_at:    new Date().toISOString(),\n    created_by:      'Srajan G',\n    type:            'styled'\n  },\n  binary: {\n    srt: {\n      data:          Buffer.from(highlightedSRT, 'utf8').toString('base64'),\n      mimeType:      'application/x-subrip',\n      fileName:      'captions_styled.srt',\n      fileExtension: 'srt'\n    },\n    html: {\n      data:          Buffer.from(htmlPreview, 'utf8').toString('base64'),\n      mimeType:      'text/html',\n      fileName:      'captions_preview.html',\n      fileExtension: 'html'\n    }\n  }\n}];"
+      },
+      "name": "Style & Highlight",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        560
+      ],
+      "id": "5876178e-2b44-4c64-8b54-d807aa6f55c4"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    success:    false,\n    status:     $input.first().json.status || 'unknown',\n    error:      $input.first().json.error  || 'Unknown error',\n    time:       new Date().toISOString(),\n    created_by: 'Srajan G'\n  }\n}];"
+      },
+      "name": "Handle Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        784
+      ],
+      "id": "166d4ae0-1afc-4a55-9322-ec9bd356af38"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "Upload to AssemblyAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to AssemblyAI": {
+      "main": [
+        [
+          {
+            "node": "Request Transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Transcription": {
+      "main": [
+        [
+          {
+            "node": "Wait 30 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Poll Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Status": {
+      "main": [
+        [
+          {
+            "node": "Is Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Done?": {
+      "main": [
+        [
+          {
+            "node": "Get Sentences",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Sentences": {
+      "main": [
+        [
+          {
+            "node": "Clean & Format SRT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean & Format SRT": {
+      "main": [
+        [
+          {
+            "node": "Punchy Reels Captions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Punchy Reels Captions": {
+      "main": [
+        [
+          {
+            "node": "Style & Highlight",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Style & Highlight": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "348e1af7-749d-4c53-9d3c-685524fabb40",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4f7f239a047d87baa6990f88413817562fe46748666eddcbbbe4b2ba5063e5ff"
+  },
+  "id": "bWn13uf2418dh4ZU",
+  "tags": []
+}
